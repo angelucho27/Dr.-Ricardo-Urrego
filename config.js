@@ -1,0 +1,21 @@
+// EDITA AQUÍ: es el único archivo que necesitas para cambiar datos.
+const CONFIG = {
+  whatsapp: "PENDIENTE_WHATSAPP", // ej: "573001234567" (sin + ni espacios)
+  estado: "Recibiendo proyectos",
+  mostrarPrecios: false,
+};
+// price: número en COP (ej. 450000) o null
+const SERVICIOS = [
+  { nombre: "Automatización de WhatsApp", price: null,
+    problema: "Mensajes sin responder, clientes que se pierden por la demora y las mismas preguntas todo el día.",
+    incluye: ["Responde preguntas frecuentes", "Presenta productos y servicios", "Captura clientes potenciales", "Deriva conversaciones a tus empleados", "Envía confirmaciones y recordatorios"] },
+  { nombre: "Reservas y citas", price: null,
+    problema: "Horarios cruzados, agendas dispersas, cancelaciones tarde y turnos manejados a mano.",
+    incluye: ["Permite reservar las 24 horas", "Administra horarios", "Evita reservas duplicadas", "Envía recordatorios", "Administra empleados y servicios"] },
+  { nombre: "Comercio electrónico y pagos", price: null,
+    problema: "Vender solo por chat o redes, con el catálogo desordenado y los comprobantes revisados uno por uno.",
+    incluye: ["Tienda virtual", "Catálogo de productos", "Carrito de compras", "Integración de pagos", "Gestión de pedidos"] },
+  { nombre: "Paneles de control y analítica", price: null,
+    problema: "Datos sueltos en varios lugares y decisiones a ciegas sobre cómo va el negocio.",
+    incluye: ["Organiza tus ventas", "Muestra indicadores", "Centraliza la información", "Genera reportes", "Permite consultar resultados"] },
+];
