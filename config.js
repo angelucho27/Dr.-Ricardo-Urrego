@@ -1,6 +1,6 @@
 // EDITA AQUÍ: es el único archivo que necesitas para cambiar datos.
 const CONFIG = {
-  whatsapp: "573001325795", // 57 (Colombia) + número, sin + ni espacios
+  whatsapp: "573001325796", // 57 (Colombia) + número, sin + ni espacios
   estado: "Recibiendo proyectos",
   mostrarPrecios: false,
 };
