@@ -1,10 +1,10 @@
 // EDITA AQUÍ: es el único archivo que necesitas para cambiar datos.
 const CONFIG = {
-  whatsapp: "PENDIENTE_WHATSAPP", // ej: "573001234567" (sin + ni espacios)
+  whatsapp: "573001325795", // 57 (Colombia) + número, sin + ni espacios
   estado: "Recibiendo proyectos",
   mostrarPrecios: false,
 };
-// price: número en COP (ej. 450000) o null
+// price: valor mensual en COP (ej. 150000) o null
 const SERVICIOS = [
   { nombre: "Automatización de WhatsApp", price: null,
     problema: "Mensajes sin responder, clientes que se pierden por la demora y las mismas preguntas todo el día.",
