@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RAYO.WEB | Catálogo de servicios</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Instrument+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <header class="marca">
+    <img src="assets/logo.png" alt="Logo de RAYO.WEB">
+    <strong>RAYO.WEB</strong><span id="estado"></span>
+    <a class="cta" data-msg="Hola RAYO.WEB, quiero información">Contáctanos</a>
+  </header>
+  <section class="manifiesto" data-trazo data-seed="7">
+    <h1>Que tu negocio responda, agende y venda con orden.</h1>
+    <p>Alquila un sistema listo para operar con el nombre y la imagen de tu negocio. Lo configuramos, lo adaptamos y te acompañamos.</p>
+    <a class="cta" data-msg="Hola RAYO.WEB, quiero cotizar un proyecto">Hablemos de tu proyecto</a>
+  </section>
+  <button id="sello" data-trazo="circulo" data-seed="33">Ver otro servicio</button>
+  <section id="problemas" aria-label="Problemas que resolvemos"></section>
+  <section class="catalogo" data-trazo data-seed="54" data-capas="4">
+    <h2>¿Qué te está frenando?</h2>
+    <div class="cuerpo">
+      <div id="tabs" role="tablist" aria-label="Servicios"></div>
+      <div id="panel" role="tabpanel" aria-live="polite"></div>
+    </div>
+  </section>
+  <section class="modelo" data-trazo data-seed="68" data-capas="2">
+    <h2>Tuyo de cara al cliente</h2>
+    <ol>
+      <li><h3>Configuración</h3><p>Cargamos tus servicios, horarios o productos.</p></li>
+      <li><h3>Adaptación</h3><p>Lleva tu nombre, tu logo y tu forma de atender.</p></li>
+      <li><h3>Acompañamiento</h3><p>Te ayudamos a usarlo y a ajustar lo que haga falta.</p></li>
+    </ol>
+  </section>
+  <section class="contacto">
+    <h2>Cuéntanos qué quieres dejar de hacer a mano.</h2>
+    <a class="cta" data-msg="Hola RAYO.WEB, quiero resolver esto en mi negocio: ">Escribir por WhatsApp</a>
+  </section>
+</main>
+<a id="globo" data-trazo="circulo" data-seed="90" data-msg="Hola RAYO.WEB" aria-label="Escribir por WhatsApp">
+  <svg viewBox="0 0 40 40"><path d="M7 33l3-8C3 15 10 5 21 6c10 0 16 10 12 19-4 8-13 10-20 6z"/><path d="M15 15c0 7 5 11 11 11l1-4-4-1-2 2-4-5 2-2-2-4z"/></svg>
+</a>
+<p id="aviso" role="status" hidden>El número de WhatsApp aún está pendiente.</p>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
