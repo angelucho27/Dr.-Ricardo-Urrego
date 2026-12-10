@@ -1,31 +1,5 @@
-  const $ = s => document.querySelector(s);
+const $ = s => document.querySelector(s);
 const NS = "http://www.w3.org/2000/svg";
-
-window.RAYO_LOGS = [];
-function logEvento(nivel, origen, detalle) {
-  const entrada = { fecha: new Date().toISOString(), nivel, origen, detalle };
-  window.RAYO_LOGS.push(entrada);
-  if (window.RAYO_LOGS.length > 50) window.RAYO_LOGS.shift();
-  if (nivel === "error") console.error(`[RAYO.WEB:${origen}]`, detalle);
-}
-
-window.addEventListener("error", e => logEvento("error", "global", e.message || "Error inesperado"));
-window.addEventListener("unhandledrejection", e => logEvento("error", "promesa", String(e.reason || "")));
-
-const CFG = typeof CONFIG === "object" && CONFIG !== null
-  ? CONFIG
-  : { whatsapp: "573001325796", estado: "Recibiendo proyectos", mostrarPrecios: false };
-
-const LISTA_SERVICIOS = Array.isArray(SERVICIOS) ? SERVICIOS : [];
-
-function montarSeguro(nombre, el, fn) {
-  if (!el) return;
-  try { fn(el); }
-  catch (err) {
-    logEvento("error", nombre, err?.message || err);
-    el.innerHTML = `<div class="ventana"><p>No se pudo cargar esta demostración en este momento.</p></div>`;
-  }
-}
 
 // Aleatorio con semilla: el trazo no cambia al redimensionar
 const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -33,7 +7,6 @@ const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 function trazo(el) {
   el.querySelector(":scope > svg.trazo")?.remove();
   const w = el.offsetWidth, h = el.offsetHeight, r = rng(+el.dataset.seed);
-  if (!w || !h) return;
   const svg = document.createElementNS(NS, "svg");
   svg.setAttribute("class", "trazo"); svg.setAttribute("aria-hidden", "true");
   svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
@@ -53,6 +26,7 @@ function trazo(el) {
     }
   } else {
     const n = +el.dataset.capas || 3;
+    // [x1,y1,x2,y2,nx,ny] por lado; nx/ny empuja las líneas hacia adentro
     [[0,4,w,4,0,1],[w-4,0,w-4,h,-1,0],[w,h-4,0,h-4,0,-1],[4,h,4,0,1,0]].forEach(([x1,y1,x2,y2,nx,ny]) => {
       for (let i = 0; i < n; i++) {
         const o = i*3.5 + j(5), a = r()*.12*(i ? 1 : .2), b = 1 - r()*.12*(i ? 1 : .2);
@@ -65,28 +39,18 @@ function trazo(el) {
   el.prepend(svg);
 }
 
-const numWa = /^\d{10,15}$/.test(String(CFG.whatsapp || "").trim())
-  ? String(CFG.whatsapp).trim()
-  : "573001325796";
-
-const link = msg => `https://wa.me/${numWa}?text=${encodeURIComponent(msg)}`;
+const link = msg => /^\d{10,15}$/.test(CONFIG.whatsapp)
+  ? `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}` : null;
 
 function enlazar() {
   document.querySelectorAll("[data-msg]").forEach(a => {
     const url = link(a.dataset.msg);
-    a.href = url || "#";
-    if (url) {
-      a.target = "_blank";
-      a.rel = "noopener";
-      a.onclick = () => logEvento("info", "whatsapp_click", a.dataset.msg);
-    } else {
-      a.onclick = e => {
-        e.preventDefault();
-        const n = $("#aviso"); if (!n) return;
-        n.hidden = false;
-        clearTimeout(n.t); n.t = setTimeout(() => n.hidden = true, 3500);
-      };
-    }
+    a.href = url || "#"; if (url) { a.target = "_blank"; a.rel = "noopener"; }
+    a.onclick = url ? null : e => {
+      e.preventDefault();
+      const n = $("#aviso"); n.hidden = false;
+      clearTimeout(n.t); n.t = setTimeout(() => n.hidden = true, 3500);
+    };
   });
 }
 
@@ -104,22 +68,18 @@ function chat(el) {
   };
   el.innerHTML = `<div class="tel"><div class="barra"><b>Estudio Demo</b><small id="est"></small></div><div class="msgs" aria-live="polite"></div><div class="ops"></div></div>`;
   const m = el.querySelector(".msgs"), ops = el.querySelector(".ops"), est = el.querySelector("#est");
-  let ocupado = false;
   const burbuja = (t, c) => {
     const hora = new Date().toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" });
     m.insertAdjacentHTML("beforeend", `<p class="${c}">${t}<small>${hora}${c === "yo" ? " ✓✓" : ""}</small></p>`);
     m.scrollTop = m.scrollHeight;
   };
   function bot(k) {
-    if (ocupado) return;
-    ocupado = true;
     ops.innerHTML = ""; est.textContent = "escribiendo…";
     setTimeout(() => {
       const [t, o] = pasos[k]; burbuja(t, "bot"); est.textContent = "respuesta automática";
-      ocupado = false;
       if (k === "humano") setTimeout(() => { burbuja("Hola, soy Ana (empleada ficticia). Cuéntame tu caso.", "bot ana"); est.textContent = "atiende una persona"; }, 900);
       ops.innerHTML = botones(o.map(x => x[0]));
-      alPulsar(ops, i => { if (ocupado) return; if (o[i][1] === "inicio") m.innerHTML = ""; burbuja(o[i][0], "yo"); bot(o[i][1]); });
+      alPulsar(ops, i => { if (o[i][1] === "inicio") m.innerHTML = ""; burbuja(o[i][0], "yo"); bot(o[i][1]); });
     }, 700);
   }
   burbuja("Hola, ¿qué servicios tienen?", "yo"); bot("inicio");
@@ -128,21 +88,18 @@ function chat(el) {
 function reservas(el) {
   const servicios = ["Asesoría · 30 min", "Sesión completa · 60 min"], horas = ["9:00", "10:30", "14:00", "16:30"];
   const dias = Array.from({ length: 14 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i + 1); return d; });
-  let s = 0, dia = null, hora = null, ok = false, errMsg = "";
+  let s = 0, dia = null, hora = null, ok = false;
   const fecha = d => d.toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" });
   function pintar() {
     el.innerHTML = `<div class="ventana"><h4>1. Servicio</h4><div class="g-s">${botones(servicios, i => `aria-pressed="${i === s}"`)}</div>
     <h4>2. Día</h4><div class="cal">${botones(dias.map(d => `<small>${d.toLocaleDateString("es-CO", { weekday: "short" })}</small>${d.getDate()}`), i => `aria-pressed="${i === dia}" ${dias[i].getDay() ? "" : "disabled"}`)}</div>
     <h4>3. Hora</h4><div class="g-h">${dia === null ? "<p>Elige primero un día.</p>" : botones(horas, i => `aria-pressed="${i === hora}"`)}</div>
     <button class="cta ok" ${hora === null ? "disabled" : ""}>Confirmar cita</button>
-    <p role="status" class="exito">${errMsg || (ok ? `✓ ${servicios[s]}, ${fecha(dias[dia])} a las ${horas[hora]}.<br>Es una demostración: no se hizo ninguna reserva real.` : "")}</p></div>`;
-    alPulsar(el.querySelector(".g-s"), i => { s = i; ok = false; errMsg = ""; pintar(); });
-    alPulsar(el.querySelector(".cal"), i => { if (!dias[i].getDay()) return; dia = i; hora = null; ok = false; errMsg = ""; pintar(); });
-    alPulsar(el.querySelector(".g-h"), i => { hora = i; ok = false; errMsg = ""; pintar(); });
-    el.querySelector(".ok").onclick = () => {
-      if (dia === null || hora === null) { errMsg = "Elige un día y una hora."; pintar(); return; }
-      ok = true; errMsg = ""; pintar();
-    };
+    <p role="status" class="exito">${ok ? `✓ ${servicios[s]}, ${fecha(dias[dia])} a las ${horas[hora]}.<br>Es una demostración: no se hizo ninguna reserva real.` : ""}</p></div>`;
+    alPulsar(el.querySelector(".g-s"), i => { s = i; ok = false; pintar(); });
+    alPulsar(el.querySelector(".cal"), i => { dia = i; hora = null; ok = false; pintar(); });
+    alPulsar(el.querySelector(".g-h"), i => { hora = i; ok = false; pintar(); });
+    el.querySelector(".ok").onclick = () => { ok = true; pintar(); };
   }
   pintar();
 }
@@ -158,8 +115,8 @@ function tienda(el) {
     <aside><h4>Carrito (${n})</h4>${n ? "" : "<p>Aún está vacío.</p>"}${car.map((c, i) => c ? `<p>${c} × ${prods[i][0]} <button class="chip" data-q="${i}" aria-label="Quitar ${prods[i][0]}">−</button></p>` : "").join("")}
     <p><b>Total demo: ${cop(total)}</b></p><button class="cta ok" ${n ? "" : "disabled"}>Simular pago</button><p role="status">${aviso}</p></aside></div>`;
     alPulsar(el, i => { car[i]++; aviso = ""; pintar(); });
-    el.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { if (car[b.dataset.q] > 0) { car[b.dataset.q]--; aviso = ""; pintar(); } });
-    el.querySelector(".ok").onclick = () => { if (!n) return; car.fill(0); aviso = "✓ Pedido simulado. No se cobró nada."; pintar(); };
+    el.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { car[b.dataset.q]--; aviso = ""; pintar(); });
+    el.querySelector(".ok").onclick = () => { car.fill(0); aviso = "✓ Pedido simulado. No se cobró nada."; pintar(); };
   }
   pintar();
 }
@@ -178,34 +135,19 @@ function panel(el) {
   }
   pintar(0);
 }
-
-const solEl = $("#soluciones");
-if (solEl) {
-  solEl.innerHTML = LISTA_SERVICIOS.map((s, i) => {
-    const precio = CFG.mostrarPrecios && s.price != null ? `<p><b>Desde ${"$" + s.price.toLocaleString("es-CO")} COP al mes</b></p>` : "";
-    return `<section class="servicio s${i} revela" id="s${i}"><div class="texto"><span class="num">0${i + 1}</span><h2>${s.nombre}</h2><p class="problema">${s.problema}</p>
-    <ul>${s.incluye.map(x => `<li>${x}</li>`).join("")}</ul>${precio}<a class="cta" data-msg="Hola RAYO.WEB, me interesa: ${s.nombre}">Solicitar información</a></div>
-    <div class="demo"><span class="pista">Demostración: tócala ↓</span><div id="d${i}"></div></div></section>`;
-  }).join("");
-}
-
-[chat, reservas, tienda, panel].forEach((f, i) => montarSeguro("demo_" + i, $("#d" + i), f));
-
-const idxEl = $("#indice");
-if (idxEl) {
-  idxEl.innerHTML = LISTA_SERVICIOS.map((s, i) => `<a href="#s${i}"><small>0${i + 1}</small> ${s.nombre} →</a>`).join("");
-}
-
+$("#soluciones").innerHTML = SERVICIOS.map((s, i) => {
+  const precio = CONFIG.mostrarPrecios && s.price != null ? `<p><b>Desde ${"$" + s.price.toLocaleString("es-CO")} COP al mes</b></p>` : "";
+  return `<section class="servicio s${i} revela" id="s${i}"><div class="texto"><span class="num">0${i + 1}</span><h2>${s.nombre}</h2><p class="problema">${s.problema}</p>
+  <ul>${s.incluye.map(x => `<li>${x}</li>`).join("")}</ul>${precio}<a class="cta" data-msg="Hola RAYO.WEB, me interesa: ${s.nombre}">Solicitar información</a></div>
+  <div class="demo"><span class="pista">Demostración: tócala ↓</span><div id="d${i}"></div></div></section>`;
+}).join("");
+[chat, reservas, tienda, panel].forEach((f, i) => f($("#d" + i)));
+$("#indice").innerHTML = SERVICIOS.map((s, i) => `<a href="#s${i}"><small>0${i + 1}</small> ${s.nombre} →</a>`).join("");
 enlazar();
-
 const ro = new ResizeObserver(es => es.forEach(e => trazo(e.target)));
 document.querySelectorAll("[data-trazo]").forEach(el => ro.observe(el, { box: "border-box" }));
-
-const io = new IntersectionObserver(es => es.forEach(e => {
-  if (e.isIntersecting) { e.target.classList.add("visto"); io.unobserve(e.target); }
-}), { threshold: .05 });
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("visto"); io.unobserve(e.target); } }), { threshold: .05 });
 document.querySelectorAll(".revela").forEach(el => io.observe(el));
+
 // Instagram: el usuario sale de config.js
 document.querySelectorAll("[data-ig]").forEach(a => { a.href = `https://www.instagram.com/${CONFIG.instagram}/`; a.target = "_blank"; a.rel = "noopener"; });
-
-
