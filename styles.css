@@ -66,3 +66,11 @@ nav{grid-template-columns:minmax(0,1fr);justify-items:center}.logo{grid-row:1}.l
 .cta::after,.chip::after,#indice a::after,.ventana::after{content:"";position:absolute;inset:-3px;background:var(--linea);pointer-events:none;-webkit-mask:var(--marco) 0 0/100% 100% no-repeat;mask:var(--marco) 0 0/100% 100% no-repeat}
 .cta,.chip,#indice a{--marco:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='black' stroke-width='1.5' vector-effect='non-scaling-stroke' d='M1 4Q50 0 99 5M4 2Q55 7 96 2M97 1Q100 20 96 39M99 7Q95 22 98 35M99 36Q50 40 1 36M95 39Q45 34 5 38M3 39Q0 20 4 1M1 33Q5 18 2 5'/%3E%3C/svg%3E")}
 .ventana{--marco:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='black' stroke-width='1.7' vector-effect='non-scaling-stroke' d='M2 5Q500 0 998 7M20 11Q520 3 985 2M995 2Q999 500 990 998M988 15Q996 480 998 985M998 992Q500 999 3 990M980 998Q470 988 15 997M6 998Q1 500 9 3M12 980Q3 520 2 18'/%3E%3C/svg%3E")}
+/* Instagram, pie de página y páginas legales */
+#ig{position:fixed;right:18px;bottom:calc(112px + env(safe-area-inset-bottom,0px));width:76px;height:76px;border-radius:50%;background:var(--papel);display:grid;place-items:center;transition:transform .25s;z-index:5}
+#ig:hover{transform:rotate(10deg) scale(1.1)}
+#ig>svg:not(.trazo){width:38px;fill:none;stroke:var(--tinta);stroke-width:2;stroke-linecap:round}
+.pie{max-width:1180px;margin:60px auto 0;padding-top:20px;border-top:2px solid var(--tinta);display:flex;flex-wrap:wrap;gap:8px 24px;font-size:.95rem}.pie a{color:inherit;padding-block:8px}
+.legal{max-width:720px;margin:40px auto}.legal h1{font-size:clamp(2rem,6vw,3rem);margin-bottom:8px}.legal h2{font-size:1.4rem;margin:28px 0 8px}.legal p,.legal li{margin-bottom:10px}.legal ul{padding-left:20px}.legal .nota{font-style:italic;color:var(--gris)}
+.perdida{text-align:center;min-height:70vh;display:grid;place-content:center;gap:12px;justify-items:center}.perdida h1{font-size:clamp(2.4rem,8vw,5rem)}.perdida img{width:min(220px,60vw);mix-blend-mode:multiply}
+.logo img,.perdida img{height:auto}
