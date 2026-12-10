@@ -1,4 +1,4 @@
-const $ = s => document.querySelector(s);
+  const $ = s => document.querySelector(s);
 const NS = "http://www.w3.org/2000/svg";
 
 window.RAYO_LOGS = [];
@@ -205,3 +205,7 @@ const io = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) { e.target.classList.add("visto"); io.unobserve(e.target); }
 }), { threshold: .05 });
 document.querySelectorAll(".revela").forEach(el => io.observe(el));
+// Instagram: el usuario sale de config.js
+document.querySelectorAll("[data-ig]").forEach(a => { a.href = `https://www.instagram.com/${CONFIG.instagram}/`; a.target = "_blank"; a.rel = "noopener"; });
+
+
