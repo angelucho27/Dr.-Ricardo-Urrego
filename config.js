@@ -19,5 +19,4 @@ const SERVICIOS = [
   { nombre: "Paneles de control y analítica", price: null,
     problema: "Datos sueltos en varios lugares y decisiones a ciegas sobre cómo va el negocio.",
     incluye: ["Organiza tus ventas", "Muestra indicadores", "Centraliza la información", "Genera reportes", "Permite consultar resultados"] },
-    instagram: "rayo.web", // usuario de Instagram sin @
 ];
