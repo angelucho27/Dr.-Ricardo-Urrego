@@ -58,16 +58,21 @@ const cop = n => "$" + n.toLocaleString("es-CO");
 const botones = (arr, f) => arr.map((t, i) => `<button class="chip" data-i="${i}" ${f?.(i) || ""}>${t}</button>`).join("");
 const alPulsar = (el, f) => el.querySelectorAll("[data-i]").forEach(b => b.onclick = () => f(+b.dataset.i));
 
-function chat(el) {
-  const pasos = {
-    inicio: ["¡Hola! Soy el asistente de Estudio Demo. ¿En qué te ayudo?", [["Ver servicios", "servicios"], ["Reservar", "reserva"], ["Hablar con alguien", "humano"]]],
-    servicios: ["Tenemos: asesoría, sesión completa y plan mensual. ¿Quieres apartar una?", [["Reservar", "reserva"], ["Tengo otra duda", "humano"]]],
-    reserva: ["Hay cupo mañana. ¿Qué hora prefieres?", [["10:00 a. m.", "listo"], ["3:00 p. m.", "listo"]]],
-    listo: ["Solicitud registrada ✓ Te enviaremos un recordatorio. (Simulación)", [["Empezar de nuevo", "inicio"]]],
-    humano: ["Te paso con una persona del equipo.", [["Empezar de nuevo", "inicio"]]],
-  };
-  el.innerHTML = `<div class="tel"><div class="barra"><b>Estudio Demo</b><small id="est"></small></div><div class="msgs" aria-live="polite"></div><div class="ops"></div></div>`;
-  const m = el.querySelector(".msgs"), ops = el.querySelector(".ops"), est = el.querySelector("#est");
+const CHAT = { titulo: "Estudio Demo", estado: "respuesta automática", saludo: "Hola, ¿qué servicios tienen?", pasos: {
+  inicio: ["¡Hola! Soy el asistente de Estudio Demo. ¿En qué te ayudo?", [["Ver servicios", "servicios"], ["Reservar", "reserva"], ["Hablar con alguien", "humano"]]],
+  servicios: ["Tenemos: asesoría, sesión completa y plan mensual. ¿Quieres apartar una?", [["Reservar", "reserva"], ["Tengo otra duda", "humano"]]],
+  reserva: ["Hay cupo mañana. ¿Qué hora prefieres?", [["10:00 a. m.", "listo"], ["3:00 p. m.", "listo"]]],
+  listo: ["Solicitud registrada ✓ Te enviaremos un recordatorio. (Simulación)", [["Empezar de nuevo", "inicio"]]],
+  humano: ["Te paso con una persona del equipo.", [["Empezar de nuevo", "inicio"]]] } };
+const IA = { titulo: "Asistente con IA · demo", estado: "asistente con IA", saludo: "¿Tienen cupo el sábado?", pasos: {
+  inicio: ["Revisé la agenda: el sábado hay cupo a las 10:00 y a las 15:00. ¿Cuál prefieres?", [["10:00", "ok"], ["15:00", "ok"], ["¿Y el domingo?", "dom"]]],
+  dom: ["Los domingos no atendemos. Puedo ofrecerte el lunes a primera hora.", [["Sí, el lunes", "ok"], ["Volver", "inicio"]]],
+  ok: ["Listo, quedó anotado ✓ y ya envié la confirmación. (Simulación)", [["Empezar de nuevo", "inicio"]]] } };
+
+function chat(el, C) {
+  const pasos = C.pasos;
+  el.innerHTML = `<div class="tel"><div class="barra"><b>${C.titulo}</b><small></small></div><div class="msgs" aria-live="polite"></div><div class="ops"></div></div>`;
+  const m = el.querySelector(".msgs"), ops = el.querySelector(".ops"), est = el.querySelector(".barra small");
   const burbuja = (t, c) => {
     const hora = new Date().toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" });
     m.insertAdjacentHTML("beforeend", `<p class="${c}">${t}<small>${hora}${c === "yo" ? " ✓✓" : ""}</small></p>`);
@@ -76,13 +81,26 @@ function chat(el) {
   function bot(k) {
     ops.innerHTML = ""; est.textContent = "escribiendo…";
     setTimeout(() => {
-      const [t, o] = pasos[k]; burbuja(t, "bot"); est.textContent = "respuesta automática";
+      const [t, o] = pasos[k]; burbuja(t, "bot"); est.textContent = C.estado;
       if (k === "humano") setTimeout(() => { burbuja("Hola, soy Ana (empleada ficticia). Cuéntame tu caso.", "bot ana"); est.textContent = "atiende una persona"; }, 900);
       ops.innerHTML = botones(o.map(x => x[0]));
       alPulsar(ops, i => { if (o[i][1] === "inicio") m.innerHTML = ""; burbuja(o[i][0], "yo"); bot(o[i][1]); });
     }, 700);
   }
-  burbuja("Hola, ¿qué servicios tienen?", "yo"); bot("inicio");
+  burbuja(C.saludo, "yo"); bot("inicio");
+}
+
+function web(el) {
+  const T = [["Barbería", "Cortes con cita previa", "Reservar turno"], ["Restaurante", "Sabor de casa, pedido en línea", "Ver menú"], ["Tienda", "Hecho a mano, enviado a tu puerta", "Ver catálogo"]];
+  let t = 0, cel = false;
+  function pintar() {
+    el.innerHTML = `<div class="ventana"><h4>Elige un negocio</h4><div class="g-s g-t">${botones(T.map(x => x[0]), i => `aria-pressed="${i === t}"`)}</div>
+    <h4>Mira cómo se ve</h4><div class="g-s g-d">${botones(["Computador", "Celular"], i => `aria-pressed="${(i === 1) === cel}"`)}</div>
+    <div class="sitio${cel ? " cel" : ""}"><small>${T[t][0]} · demostración</small><b>${T[t][1]}</b><span>${T[t][2]}</span><div class="bloques"><u></u><u></u><u></u></div></div></div>`;
+    alPulsar(el.querySelector(".g-t"), i => { t = i; pintar(); });
+    alPulsar(el.querySelector(".g-d"), i => { cel = i === 1; pintar(); });
+  }
+  pintar();
 }
 
 function reservas(el) {
@@ -137,11 +155,12 @@ function panel(el) {
 }
 $("#soluciones").innerHTML = SERVICIOS.map((s, i) => {
   const precio = CONFIG.mostrarPrecios && s.price != null ? `<p><b>Desde ${"$" + s.price.toLocaleString("es-CO")} COP al mes</b></p>` : "";
-  return `<section class="servicio s${i} revela" id="s${i}"><div class="texto"><span class="num">0${i + 1}</span><h2>${s.nombre}</h2><p class="problema">${s.problema}</p>
+  return `<section class="servicio t-${s.tipo} revela" id="s${i}"><div class="texto"><span class="num">0${i + 1}</span><h2>${s.nombre}</h2><p class="problema">${s.problema}</p>
   <ul>${s.incluye.map(x => `<li>${x}</li>`).join("")}</ul>${precio}<a class="cta" data-msg="Hola RAYO.WEB, me interesa: ${s.nombre}">Solicitar información</a></div>
   <div class="demo"><span class="pista">Demostración: tócala ↓</span><div id="d${i}"></div></div></section>`;
 }).join("");
-[chat, reservas, tienda, panel].forEach((f, i) => f($("#d" + i)));
+const DEMOS = { web, chat: e => chat(e, CHAT), reservas, tienda, panel, ia: e => chat(e, IA) };
+SERVICIOS.forEach((s, i) => DEMOS[s.tipo]($("#d" + i)));
 $("#indice").innerHTML = SERVICIOS.map((s, i) => `<a href="#s${i}"><small>0${i + 1}</small> ${s.nombre} →</a>`).join("");
 enlazar();
 const ro = new ResizeObserver(es => es.forEach(e => trazo(e.target)));
@@ -151,3 +170,18 @@ document.querySelectorAll(".revela").forEach(el => io.observe(el));
 
 // Instagram: el usuario sale de config.js
 document.querySelectorAll("[data-ig]").forEach(a => { a.href = `https://www.instagram.com/${CONFIG.instagram}/`; a.target = "_blank"; a.rel = "noopener"; });
+
+// Scroll: el logo se aleja y las demostraciones se enderezan al llegar
+const root = document.documentElement, demos = document.querySelectorAll(".demo");
+const mueve = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+let espera = false;
+function alDesplazar() {
+  root.style.setProperty("--sy", Math.min(scrollY, 900));
+  if (mueve) demos.forEach(d => {
+    const t = (d.getBoundingClientRect().top - innerHeight * .3) / (innerHeight * .7);
+    d.style.setProperty("--t", Math.min(Math.max(t, 0), 1).toFixed(3));
+  });
+  espera = false;
+}
+addEventListener("scroll", () => { if (!espera) { espera = true; requestAnimationFrame(alDesplazar); } }, { passive: true });
+alDesplazar();
