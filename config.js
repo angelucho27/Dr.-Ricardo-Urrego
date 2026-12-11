@@ -22,7 +22,4 @@ const SERVICIOS = [
   { tipo: "panel", nombre: "Paneles de control y analítica", price: null,
     problema: "Datos sueltos en varios lugares y decisiones a ciegas sobre cómo va el negocio.",
     incluye: ["Organiza tus ventas", "Muestra indicadores", "Centraliza la información", "Genera reportes", "Permite consultar resultados"] },
-  { tipo: "ia", nombre: "Soluciones con inteligencia artificial", price: null,
-    problema: "Tareas repetitivas que se comen las horas: responder, clasificar, resumir y buscar información.",
-    incluye: ["Asistentes que responden con la información de tu negocio", "Clasificación y resumen de mensajes", "Apoyo para redactar respuestas", "Conexión con WhatsApp y tus sistemas"] },
 ];
