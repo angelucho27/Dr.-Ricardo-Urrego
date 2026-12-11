@@ -64,10 +64,6 @@ const CHAT = { titulo: "Estudio Demo", estado: "respuesta automática", saludo: 
   reserva: ["Hay cupo mañana. ¿Qué hora prefieres?", [["10:00 a. m.", "listo"], ["3:00 p. m.", "listo"]]],
   listo: ["Solicitud registrada ✓ Te enviaremos un recordatorio. (Simulación)", [["Empezar de nuevo", "inicio"]]],
   humano: ["Te paso con una persona del equipo.", [["Empezar de nuevo", "inicio"]]] } };
-const IA = { titulo: "Asistente con IA · demo", estado: "asistente con IA", saludo: "¿Tienen cupo el sábado?", pasos: {
-  inicio: ["Revisé la agenda: el sábado hay cupo a las 10:00 y a las 15:00. ¿Cuál prefieres?", [["10:00", "ok"], ["15:00", "ok"], ["¿Y el domingo?", "dom"]]],
-  dom: ["Los domingos no atendemos. Puedo ofrecerte el lunes a primera hora.", [["Sí, el lunes", "ok"], ["Volver", "inicio"]]],
-  ok: ["Listo, quedó anotado ✓ y ya envié la confirmación. (Simulación)", [["Empezar de nuevo", "inicio"]]] } };
 
 function chat(el, C) {
   const pasos = C.pasos;
@@ -157,9 +153,9 @@ $("#soluciones").innerHTML = SERVICIOS.map((s, i) => {
   const precio = CONFIG.mostrarPrecios && s.price != null ? `<p><b>Desde ${"$" + s.price.toLocaleString("es-CO")} COP al mes</b></p>` : "";
   return `<section class="servicio t-${s.tipo} revela" id="s${i}"><div class="texto"><span class="num">0${i + 1}</span><h2>${s.nombre}</h2><p class="problema">${s.problema}</p>
   <ul>${s.incluye.map(x => `<li>${x}</li>`).join("")}</ul>${precio}<a class="cta" data-msg="Hola RAYO.WEB, me interesa: ${s.nombre}">Solicitar información</a></div>
-  <div class="demo"><span class="pista">Demostración: tócala ↓</span><div id="d${i}"></div></div></section>`;
+  <div class="demo"><span class="pista">Pruébala tú: toca los botones ↓</span><div id="d${i}"></div></div></section>`;
 }).join("");
-const DEMOS = { web, chat: e => chat(e, CHAT), reservas, tienda, panel, ia: e => chat(e, IA) };
+const DEMOS = { web, chat: e => chat(e, CHAT), reservas, tienda, panel };
 SERVICIOS.forEach((s, i) => DEMOS[s.tipo]($("#d" + i)));
 $("#indice").innerHTML = SERVICIOS.map((s, i) => `<a href="#s${i}"><small>0${i + 1}</small> ${s.nombre} →</a>`).join("");
 enlazar();
@@ -185,3 +181,10 @@ function alDesplazar() {
 }
 addEventListener("scroll", () => { if (!espera) { espera = true; requestAnimationFrame(alDesplazar); } }, { passive: true });
 alDesplazar();
+
+// Avisar que las demos se pueden usar: el aviso cambia al primer toque
+document.querySelectorAll(".demo").forEach(d => d.addEventListener("click", e => {
+  if (e.target.closest("button") && !d.classList.contains("usado")) {
+    d.classList.add("usado"); d.querySelector(".pista").textContent = "✓ Así funcionaría en tu negocio";
+  }
+}));
